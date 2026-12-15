@@ -1,5 +1,8 @@
 # Local environment secrets
 .env.local
 
+# Database dumps contain user emails and password hashes
+backups/
+
 # Docker volumes
 postgres_data/
