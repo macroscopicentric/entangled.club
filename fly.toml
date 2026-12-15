@@ -4,7 +4,7 @@
 #
 
 app = "entangled-club"
-primary_region = "ord"
+primary_region = "iad"
 
 [build]
 
