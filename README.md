@@ -1,8 +1,15 @@
 # Entangled Club - Glitch-soc Mastodon Instance
 
-A customized Mastodon instance using Glitch-soc, ready for deployment on Fly.io.
+A customized Mastodon instance using Glitch-soc, deployed on Fly.io at [entangled.club](https://entangled.club).
 
-Note that most of the files and config in the repo are for local testing—fly.io has hosted Redis + Postgres solutions, and also only allows you to launch via a Dockerfile, not a docker-compose config. The docker-compose + nginx only exist to reproduce Redis + Postgres (+ SSL termination) locally.
+This setup uses:
+- **Glitch-soc** fork of Mastodon for enhanced features
+- **Fly.io** for hosting with managed Postgres and Redis
+- **nginx** reverse proxy for Rails + streaming server
+- **Resend** for email delivery
+- **Tigris** (via Fly) for object storage (media files)
+
+Note: The docker-compose setup is for local development only. Production runs on Fly.io using the Dockerfile.
 
 ## Local Development with Docker Compose
 
@@ -46,46 +53,85 @@ docker-compose down -v
 ## Fly.io Deployment
 
 ### Prerequisites
-Before deploying to fly, you'll want to create new hosted Postgres + Redis clusters and then save their DB urls as secrets.
 
-> [!IMPORTANT]
-> Fun fact! Managed Postgres has more limited region options than apps or managed redis through Upstash. Create that first and figure out what region you want, and then deploy your app and Redis correspondingly.
+1. **Create Fly.io resources:**
+   ```bash
+   # Create Postgres database (choose region first!)
+   fly mpg create --name entangled-db --region iad --plan dev-256 --pg-major-version 16
 
-You'll also need to generate and commit the rest of the required secrets:
+   # Attach DB to app
+   fly mpg attach <id> -a entangled-club --database mastodon --username mastodon
 
-Generate encryption keys:
+   # Create Redis via Upstash (disclaimer: Upstash was too expensive so I
+   # now run this via a regular app machine in Fly. To take that approach,
+   # create a new app instead and deploy redis/fly.toml to it.
+   fly redis create --name entangled-club-redis --region iad
+   ```
+
+2. **Set up email delivery (Resend):**
+   - Sign up at [resend.com](https://resend.com)
+   - Add your domain and verify DNS
+   - Get API key and set as `SMTP_PASSWORD` secret
+
+3. **Set up object storage (Tigris):**
+   ```bash
+   fly storage create --name aged-wind-2023
+   ```
+
+### Required Secrets
+
+Generate the cryptographic keys:
+
 ```bash
+# Generate encryption keys
 docker run --rm ghcr.io/glitch-soc/mastodon:latest bundle exec rails db:encryption:init
-```
-Save each of the three keys you get back as secrets in fly (`fly secrets set KEY_NAME=your_key`).
 
-Generate VAPID keys:
-```bash
+# Generate VAPID keys
 docker run --rm ghcr.io/glitch-soc/mastodon:latest bundle exec rails mastodon:webpush:generate_vapid_key
 ```
 
-Set all secrets:
+Then set all secrets (see full list in Environment Variables section below):
+
 ```bash
 fly secrets set SECRET_KEY_BASE=$(openssl rand -hex 64)
 fly secrets set OTP_SECRET=$(openssl rand -hex 64)
-fly secrets set VAPID_PRIVATE_KEY=your_generated_private_key
-fly secrets set VAPID_PUBLIC_KEY=your_generated_public_key
+# ... plus all the generated keys and service credentials
 ```
+
+### Deploy
+
+```bash
+fly deploy
+```
+
+## Architecture
+
+### Container Structure
+- **nginx** (port 8080) - Reverse proxy and static file serving
+- **Rails** (port 3000) - Main Mastodon web application
+- **Streaming** (port 4000) - WebSocket server for real-time updates
+- **Sidekiq** - Background job processing
 
 ## Environment Variables
 
-### Required for Production
+### Required Secrets (for both local and production)
+
+**Auto-attached by Fly.io:**
 - `DATABASE_URL` - PostgreSQL connection string
+
+**Set by hand:**
 - `REDIS_URL` - Redis connection string
 
-### Optional Configuration
-- `LOCAL_DOMAIN` - Your instance domain
-- `WEB_DOMAIN` - Web interface domain (if different)
-- `SINGLE_USER_MODE` - Set to `true` for single-user instance
-- `SECRET_KEY_BASE` - Auto-generated if not provided
-- `OTP_SECRET` - Auto-generated if not provided
-- `VAPID_PRIVATE_KEY` - Auto-generated if not provided
-- `VAPID_PUBLIC_KEY` - Auto-generated if not provided
-- `ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY` - Auto-generated if not provided
-- `ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT` - Auto-generated if not provided
-- `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY` - Auto-generated if not provided
+**Generated cryptographic keys:**
+- `SECRET_KEY_BASE` - Rails secret key (`openssl rand -hex 64`)
+- `OTP_SECRET` - Two-factor auth secret (`openssl rand -hex 64`)
+- `VAPID_PRIVATE_KEY` - Web push private key (from rails command)
+- `VAPID_PUBLIC_KEY` - Web push public key (from rails command)
+- `ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY` - DB encryption (from rails command)
+- `ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT` - DB encryption (from rails command)
+- `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY` - DB encryption (from rails command)
+
+**Service credentials:**
+- `SMTP_PASSWORD` - Resend API key
+- `AWS_ACCESS_KEY_ID` - Tigris access key
+- `AWS_SECRET_ACCESS_KEY` - Tigris secret key
