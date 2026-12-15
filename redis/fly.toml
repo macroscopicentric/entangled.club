@@ -1,0 +1,17 @@
+app = "entangled-club-redis"
+primary_region = "iad"
+
+[build]
+  image = "redis:8-alpine"
+
+[processes]
+  app = "sh -c 'exec redis-server --bind 0.0.0.0 :: --protected-mode no --requirepass $REDIS_PASSWORD --dir /data --appendonly yes --maxmemory 200mb --maxmemory-policy noeviction'"
+
+[mounts]
+  source = "redis_data"
+  destination = "/data"
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1
