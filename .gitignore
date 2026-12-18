@@ -6,3 +6,6 @@ backups/
 
 # Docker volumes
 postgres_data/
+
+# Hometown source, cloned to build the base image
+vendor/

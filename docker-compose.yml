@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:15
+    image: postgres:16
     container_name: entangled-postgres
     environment:
       POSTGRES_DB: mastodon
@@ -29,7 +29,10 @@ services:
       retries: 5
 
   mastodon:
-    build: .
+    build:
+      context: .
+      args:
+        BASE_IMAGE: hometown-base:v4.7.9-1.4.2
     container_name: entangled-mastodon
     ports:
       - "80:8080"
@@ -55,7 +58,16 @@ services:
       redis:
         condition: service_healthy
 
-
+  # Mastodon forces SSL in production, and nginx.conf always forwards proto https, so login
+  # over plain http fails the CSRF origin check. Caddy serves https://localhost with its own CA.
+  caddy:
+    image: caddy:2
+    container_name: entangled-caddy
+    command: caddy reverse-proxy --from https://localhost --to mastodon:8080 --internal-certs
+    ports:
+      - "127.0.0.1:443:443"
+    depends_on:
+      - mastodon
 
 volumes:
   postgres_data:

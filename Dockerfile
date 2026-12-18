@@ -1,15 +1,19 @@
-FROM ghcr.io/glitch-soc/mastodon:latest
+ARG BASE_IMAGE=registry.fly.io/entangled-club:hometown-v4.7.9-1.4.2
+FROM ${BASE_IMAGE}
 
 # Switch to root to install packages
 USER root
 
+# Hometown's final image has no Node, and streaming needs Node 22+, newer than Debian's nodejs
+COPY --from=node:24-trixie-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:24-trixie-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+
 # Install only the dependencies we actually need (curl and openssl already available)
 RUN apt-get update && apt-get install -y \
     postgresql-client \
-    nodejs \
-    npm \
     nginx \
-    redis-server \
     sqlite3 \
     libsqlite3-dev \
     sudo \
@@ -36,9 +40,6 @@ ENV RAILS_LOG_TO_STDOUT=true
 # Copy nginx configuration and startup script
 COPY nginx.conf /etc/nginx/nginx.conf
 COPY start.sh /usr/local/bin/start.sh
-
-# Copy .env.local if it exists (for local development)
-COPY .env.local* /opt/mastodon/
 
 RUN chmod +x /usr/local/bin/start.sh
 

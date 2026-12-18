@@ -1,9 +1,9 @@
-# Entangled Club - Glitch-soc Mastodon Instance
+# Entangled Club - Hometown Mastodon Instance
 
-A customized Mastodon instance using Glitch-soc, deployed on Fly.io at [entangled.club](https://entangled.club).
+A customized Mastodon instance using Hometown, deployed on Fly.io at [entangled.club](https://entangled.club).
 
 This setup uses:
-- **Glitch-soc** fork of Mastodon for enhanced features
+- **Hometown** fork of Mastodon for enhanced features (most importantly: local-only toots)
 - **Fly.io** for hosting with managed Postgres and Redis
 - **nginx** reverse proxy for Rails + streaming server
 - **Resend** for email delivery
@@ -13,11 +13,9 @@ Note: The docker-compose setup is for local development only. Production runs on
 
 ## Local Development with Docker Compose
 
-The easiest way to run Entangled Club locally with HTTPS support:
+The easiest way to run Entangled Club locally with HTTPS support using caddy:
 
-### Quick Start:
-
-**First time setup:**
+### First time setup:
 ```bash
 # 1. Copy the example environment file
 cp .env.local.example .env.local
@@ -32,11 +30,20 @@ docker run --rm ghcr.io/glitch-soc/mastodon:latest bundle exec rails mastodon:we
 # 4. Generate encryption keys and add them to .env.local
 docker run --rm ghcr.io/glitch-soc/mastodon:latest bundle exec rails db:encryption:init
 
-# 4. Start all services
+# 5. Clone hometown locally so we can include it in the image
+git clone --depth 1 --branch v4.7.9+hometown-1.4.2 https://github.com/hometown-fork/hometown.git vendor/hometown
+
+# 6. Build the image
+docker build -t hometown-base:v4.7.9-1.4.2 vendor/hometown
+
+# 5. Start all services
 docker-compose up --build
+
+# 6. If you want to see the timeline, trigger Sidekiq locally
+docker compose exec mastodon bin/tootctl feeds build --all
 ```
 
-**Subsequent runs:**
+### Subsequent runs:
 ```bash
 docker-compose up --build
 ```

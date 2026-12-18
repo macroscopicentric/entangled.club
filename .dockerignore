@@ -1,3 +1,5 @@
 # Docker volumes
 **/postgres_data
 fly.toml
+vendor/
+.env.local*
