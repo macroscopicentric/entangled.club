@@ -9,13 +9,13 @@ This code of conduct applies to all Entangled Club spaces, including public chan
 **Types of Harassment**
 
 - Offensive comments related to gender, gender identity and expression, sexual orientation, disability, mental illness, neuro(a)typicality, physical appearance, body size, race, immigration status, religion, or other identity marker. This includes anti-Indigenous/Nativeness and anti-Blackness.
-- Unwelcome comments regarding a person's lifestyle choices and practices, including those related to food, health, parenting, drugs, and employment.
+- Unwelcome comments regarding a person's lifestyle choices and practices, including those related to food, health, parenting, drugs, and employment
 - Deliberate misgendering or use of "dead" or rejected names
 - Gratuitous or off-topic sexual images or behaviour in spaces where they're not appropriate
-- Physical contact and simulated physical contact (eg, textual descriptions like "hug" or "backrub") without consent or after a request to stop.
+- Simulated physical contact (eg, textual descriptions like "hug" or "backrub") without consent or after a request to stop.
 - Threats of violence Incitement of violence towards any individual, including encouraging a person to commit suicide or to engage in self-harm
 - Deliberate intimidation
-- Stalking or following
+- Stalking or doxxing
 - Harassing photography or recording, including logging online activity for harassment purposes
 - Sustained disruption of discussion
 - Unwelcome sexual attention
@@ -41,11 +41,11 @@ The admins reserve the right to exclude people from Entangled Club based on thei
 
 **Consequences**
 
-Participants asked to stop any harassing behavior are expected to comply immediately. If a participant engages in harassing behavior, the administrators may take any action they deem appropriate, up to and including expulsion from all Entangled Club spaces and identification of the participant as a harasser to other Entangled Club members or the general public.
+Participants asked to stop any harassing behavior are expected to comply immediately. First-time violations won't necessarily result in expulsion. Appropriate measures will be decided by the group. If someone is removed from the club, for the safety of remaining Entangled Club members, the identity of a participant who has been removed from Entangled Club due to harassment or other violations of the CoC may be released to the Club.
 
 **Updates**
 
-The administrators reserve the right to update the Code of Conduct at any time at their discretion. Updates to the CoC will be communicated to users via email and posts from admin accounts. If you have any concerns about or suggestions for the CoC, please contact an administrator via DM.
+The administrators reserve the right to update the Code of Conduct at any time at their discretion. Updates to the CoC will be communicated to users via announcement on the server. If you have any concerns about or suggestions for the CoC, please contact an administrator via DM.
 
 **License**
 
