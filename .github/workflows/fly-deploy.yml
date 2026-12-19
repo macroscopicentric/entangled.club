@@ -5,6 +5,10 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'ClubSocialContract.md'
+      - 'CodeOfConduct.md'
+      - 'README.md'
 jobs:
   deploy:
     name: Deploy app
