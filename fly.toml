@@ -8,6 +8,9 @@ primary_region = "iad"
 
 [build]
 
+[deploy]
+  strategy = "bluegreen"
+
 [env]
   # Rails config
   DB_POOL = "10"
@@ -48,6 +51,13 @@ primary_region = "iad"
   auto_start_machines = true
   min_machines_running = 1
   processes = ["app"]
+
+[[http_service.checks]]
+  grace_period = "60s"
+  interval = "15s"
+  method = "GET"
+  path = "/health"
+  timeout = "5s"
 
 [[vm]]
   memory = "2gb"
