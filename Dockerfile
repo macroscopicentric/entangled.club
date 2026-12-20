@@ -1,4 +1,4 @@
-ARG BASE_IMAGE=registry.fly.io/entangled-club:hometown-v4.7.9-1.4.2
+ARG BASE_IMAGE=registry.fly.io/entangled-club:hometown-v4.7.10-1.5.0
 FROM ${BASE_IMAGE}
 
 # Switch to root to install packages
